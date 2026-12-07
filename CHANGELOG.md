@@ -6,13 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## Unreleased
+## v1.0.0
 
 ### Changed
 
-- Match the demo's shared build workflow and Ruff, mypy, and pytest defaults.
-- Use Python 3.14 and committed uv dependencies for builds and existing Docker images;
-  update aiohttp for Python 3.14 compatibility.
+- Match the shared build workflow and Ruff, mypy, and pytest defaults.
+- Use Python 3.14 and committed uv dependencies for builds and existing Docker images
 - Use the dependency environment's explicit Python interpreter for Docker startup,
   including older deployments with a persisted PATH; preserve `/config` when recreating containers.
 - Fix driver entry point type annotations and validate pushed versions at the tagged commit.
