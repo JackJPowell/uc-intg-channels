@@ -1,51 +1,30 @@
-# Code Style
+# Code guidelines
 
-- Code line length: 120
-- Use double quotes as default (don't mix and match for simple quoting, checked with pylint).
-- Configuration:
-    - `.pylint.rc` for pylint
-    - `setup.cfg` for flake8 and isort
+Use 120 character lines and double quotes. Tool configuration lives in `pyproject.toml`;
+Ruff replaces the former separate lint, format, and import sorting tools.
 
-## Tooling
+Install Python 3.14 dependencies:
 
-Install all code linting tools:
-
-```shell
-pip3 install -r test-requirements.txt
+```sh
+uv sync
 ```
 
-### Verify
+Run the same checks used by the shared build workflow:
 
-The following tests are run as GitHub action for each push on the main branch and for pull requests.
-They can also be run anytime on a local developer machine:
-
-> **Note:** Replace `intg-channels` with your integration folder name.
-
-```shell
-python -m pylint intg-channels
-python -m flake8 intg-channels --count --show-source --statistics
-python -m isort intg-channels/. --check --verbose 
-python -m black intg-channels --check --verbose --line-length 120
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
 ```
 
-Linting integration in PyCharm/IntelliJ IDEA:
-1. Install plugin [Pylint](https://plugins.jetbrains.com/plugin/11084-pylint)
-2. Open Pylint window and run a scan: `Check Module` or `Check Current File`
+Apply import sorting and formatting:
 
-### Format Code
-```shell
-python -m black intg-channels --line-length 120
+```sh
+uv run ruff check --fix .
+uv run ruff format .
 ```
 
-PyCharm/IntelliJ IDEA integration:
-1. Go to `Preferences or Settings -> Tools -> Black`
-2. Configure:
-- Python interpreter
-- Use Black formatter: `On code reformat` & optionally `On save`
-- Arguments: `--line-length 120`
-
-### Sort Imports
-
-```shell
-python -m isort intg-channels/.
-```
+Mypy checks `intg-channels` against the supported Python 3.11 minimum, including
+untyped function bodies and annotated UC library source. Pytest discovers `tests`
+and adds `intg-channels` to the import path.

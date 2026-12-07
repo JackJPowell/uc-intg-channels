@@ -1,6 +1,5 @@
 #!/bin/bash
-# Docker entrypoint script
+set -e
 
-cd /usr/src/app
-pip install --no-cache-dir -q -r requirements.txt
-python intg-channels/driver.py
+cd /app
+exec /opt/venv/bin/python -u intg-channels/driver.py "$@"

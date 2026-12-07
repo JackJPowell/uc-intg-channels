@@ -31,9 +31,7 @@ class ChannelsClient:
     def _base_url(self) -> str:
         return f"http://{self.host}:{self.port}"
 
-    async def _request(
-        self, method: str, path: str, params: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    async def _request(self, method: str, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Make an HTTP request and return the parsed JSON response."""
         url = self._base_url + path
         try:
@@ -72,6 +70,23 @@ class ChannelsClient:
     async def favorite_channels(self) -> list[dict[str, Any]]:
         """Return the list of favorite channels."""
         response = await self._request("GET", "/api/favorite_channels")
+        return response if isinstance(response, list) else []
+
+    # --- DVR Library (Server API) ---
+
+    async def get_shows(self) -> list[dict[str, Any]]:
+        """Return all TV shows in the DVR library."""
+        response = await self._request("GET", "/api/v1/shows")
+        return response if isinstance(response, list) else []
+
+    async def get_show_episodes(self, show_id: str) -> list[dict[str, Any]]:
+        """Return all episodes for a given show ID."""
+        response = await self._request("GET", f"/api/v1/shows/{show_id}/episodes")
+        return response if isinstance(response, list) else []
+
+    async def get_movies(self) -> list[dict[str, Any]]:
+        """Return all movies in the DVR library."""
+        response = await self._request("GET", "/api/v1/movies")
         return response if isinstance(response, list) else []
 
     # --- Playback control ---
@@ -152,9 +167,7 @@ class ChannelsClient:
 
     async def notify(self, title: str, message: str) -> dict[str, Any]:
         """Display an in-app notification."""
-        return await self._request(
-            "POST", "/api/notify", {"title": title, "message": message}
-        )
+        return await self._request("POST", "/api/notify", {"title": title, "message": message})
 
     # --- Captions / Recording ---
 

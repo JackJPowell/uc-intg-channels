@@ -11,14 +11,15 @@ import asyncio
 import logging
 import os
 
+from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
+
 from const import DeviceConfig
 from device import Device
 from media_player import ChannelsMediaPlayer
 from setup import DeviceSetupFlow
-from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
 
 
-async def main():
+async def main() -> None:
     """Start the Channels app Remote integration driver."""
     logging.basicConfig()
 
@@ -28,7 +29,7 @@ async def main():
     logging.getLogger("device").setLevel(level)
     logging.getLogger("setup").setLevel(level)
 
-    driver = BaseIntegrationDriver(
+    driver: BaseIntegrationDriver[Device, DeviceConfig] = BaseIntegrationDriver(
         device_class=Device, entity_classes=[ChannelsMediaPlayer]
     )
 

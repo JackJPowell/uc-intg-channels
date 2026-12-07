@@ -10,10 +10,11 @@ fallback to manual IP address entry.
 import logging
 from typing import Any
 
-from api import ChannelsClient
-from const import DEFAULT_PORT, DeviceConfig
 from ucapi import IntegrationSetupError, RequestUserInput, SetupError
 from ucapi_framework import BaseSetupFlow
+
+from api import ChannelsClient
+from const import DEFAULT_PORT, DeviceConfig
 
 _LOG = logging.getLogger(__name__)
 
@@ -55,9 +56,7 @@ class DeviceSetupFlow(BaseSetupFlow[DeviceConfig]):
                     "label": {"en": "IP Address"},
                 },
                 {
-                    "field": {
-                        "number": {"value": DEFAULT_PORT, "min": 1, "max": 65535}
-                    },
+                    "field": {"number": {"value": DEFAULT_PORT, "min": 1, "max": 65535}},
                     "id": "port",
                     "label": {"en": "Port (optional)"},
                 },
@@ -69,9 +68,7 @@ class DeviceSetupFlow(BaseSetupFlow[DeviceConfig]):
             ],
         )
 
-    async def query_device(
-        self, input_values: dict[str, Any]
-    ) -> DeviceConfig | SetupError | RequestUserInput:
+    async def query_device(self, input_values: dict[str, Any]) -> DeviceConfig | SetupError | RequestUserInput:
         """
         Validate the Channels app connection and build a DeviceConfig.
 
@@ -99,9 +96,7 @@ class DeviceSetupFlow(BaseSetupFlow[DeviceConfig]):
             status = await client.status()
 
             if status.get("status") == "offline":
-                _LOG.error(
-                    "Channels app at %s:%d is offline or unreachable", address, port
-                )
+                _LOG.error("Channels app at %s:%d is offline or unreachable", address, port)
                 return SetupError(IntegrationSetupError.CONNECTION_REFUSED)
 
             _LOG.info(
@@ -121,7 +116,5 @@ class DeviceSetupFlow(BaseSetupFlow[DeviceConfig]):
             )
 
         except Exception as ex:
-            _LOG.error(
-                "Failed to connect to Channels app at %s:%d: %s", address, port, ex
-            )
+            _LOG.error("Failed to connect to Channels app at %s:%d: %s", address, port, ex)
             return SetupError(IntegrationSetupError.CONNECTION_REFUSED)
