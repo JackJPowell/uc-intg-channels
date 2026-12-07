@@ -256,9 +256,7 @@ async def browse(device: "Device", options: BrowseOptions) -> BrowseResults:
     media_id: str | None = options.media_id
     media_type: str | None = options.media_type
     paging = options.paging
-    limit = int(
-        (paging.limit if paging and paging.limit else None) or DEFAULT_PAGE_SIZE
-    )
+    limit = int((paging.limit if paging and paging.limit else None) or DEFAULT_PAGE_SIZE)
     page = int((paging.page if paging and paging.page else None) or 1)
 
     try:
@@ -278,9 +276,7 @@ async def browse(device: "Device", options: BrowseOptions) -> BrowseResults:
         if media_type == "movies":
             return await _browse_movies(device, page, limit)
 
-        _LOG.warning(
-            "Unknown media_type for browse: %s (media_id=%s)", media_type, media_id
-        )
+        _LOG.warning("Unknown media_type for browse: %s (media_id=%s)", media_type, media_id)
         return _browse_root()
 
     except Exception as ex:  # pylint: disable=broad-exception-caught

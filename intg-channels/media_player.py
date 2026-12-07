@@ -12,13 +12,13 @@ import logging
 from typing import Any
 
 import ucapi
-from ucapi import media_player, EntityTypes, BrowseOptions, BrowseResults
-from ucapi.media_player import DeviceClasses, Attributes, Features, Commands
+from ucapi import BrowseOptions, BrowseResults, EntityTypes, media_player
+from ucapi.media_player import Attributes, Commands, DeviceClasses, Features
+from ucapi_framework import MediaPlayerEntity, create_entity_id
 
 import browser as channels_browser
 import device
 from const import DeviceConfig, SimpleCommands
-from ucapi_framework import create_entity_id, MediaPlayerEntity
 
 _LOG = logging.getLogger(__name__)
 
@@ -72,11 +72,7 @@ class ChannelsMediaPlayer(MediaPlayerEntity):
                 Attributes.MEDIA_DURATION: None,
             },
             device_class=DeviceClasses.SPEAKER,
-            options={
-                media_player.Options.SIMPLE_COMMANDS: [
-                    member.value for member in SimpleCommands
-                ]
-            },
+            options={media_player.Options.SIMPLE_COMMANDS: [member.value for member in SimpleCommands]},
             cmd_handler=self.handle_command,
         )
 

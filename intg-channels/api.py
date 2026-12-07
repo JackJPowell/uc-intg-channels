@@ -11,6 +11,7 @@ API reference: https://getchannels.com/api/
 
 import logging
 from typing import Any
+
 import aiohttp
 
 _LOG = logging.getLogger(__name__)
@@ -30,9 +31,7 @@ class ChannelsClient:
     def _base_url(self) -> str:
         return f"http://{self.host}:{self.port}"
 
-    async def _request(
-        self, method: str, path: str, params: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    async def _request(self, method: str, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Make an HTTP request and return the parsed JSON response."""
         url = self._base_url + path
         try:
@@ -168,9 +167,7 @@ class ChannelsClient:
 
     async def notify(self, title: str, message: str) -> dict[str, Any]:
         """Display an in-app notification."""
-        return await self._request(
-            "POST", "/api/notify", {"title": title, "message": message}
-        )
+        return await self._request("POST", "/api/notify", {"title": title, "message": message})
 
     # --- Captions / Recording ---
 

@@ -1,5 +1,4 @@
 # Docker Compose for development with the UC Core Simulator
-version: '3.4'
 name: integration-channels
 
 services:

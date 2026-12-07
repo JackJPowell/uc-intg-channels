@@ -12,15 +12,16 @@ import os
 from asyncio import AbstractEventLoop
 from typing import Any
 
-from api import ChannelsClient
-from const import DeviceConfig
 from ucapi import media_player
 from ucapi_framework import (
     BaseConfigManager,
-    PollingDevice,
     BaseIntegrationDriver,
+    PollingDevice,
 )
 from ucapi_framework.helpers import MediaPlayerAttributes
+
+from api import ChannelsClient
+from const import DeviceConfig
 
 _LOG = logging.getLogger(__name__)
 
@@ -62,9 +63,7 @@ class Device(PollingDevice):
             driver=driver,
         )
 
-        self._client = ChannelsClient(
-            host=device_config.address, port=device_config.port
-        )
+        self._client = ChannelsClient(host=device_config.address, port=device_config.port)
 
         self._media_player_attributes = MediaPlayerAttributes(
             STATE=None,
@@ -98,14 +97,10 @@ class Device(PollingDevice):
         return self._media_player_attributes
 
     async def establish_connection(self) -> None:
-        _LOG.debug(
-            "[%s] Establishing connection to Channels at %s", self.log_id, self.address
-        )
+        _LOG.debug("[%s] Establishing connection to Channels at %s", self.log_id, self.address)
         status = await self._client.status()
         if status.get("status") == "offline":
-            raise ConnectionError(
-                f"Channels app at {self.address} is offline or unreachable"
-            )
+            raise ConnectionError(f"Channels app at {self.address} is offline or unreachable")
         self._update_state_from_status(status)
         self.push_update()
         _LOG.info(
@@ -132,9 +127,7 @@ class Device(PollingDevice):
         attrs = self._media_player_attributes
 
         channels_status = status.get("status", "stopped")
-        attrs.STATE = _CHANNELS_STATE_MAP.get(
-            channels_status, media_player.States.UNKNOWN
-        )
+        attrs.STATE = _CHANNELS_STATE_MAP.get(channels_status, media_player.States.UNKNOWN)
         attrs.MUTED = status.get("muted", False)
 
         playback_time = status.get("playback_time")
@@ -160,9 +153,7 @@ class Device(PollingDevice):
             else:
                 attrs.MEDIA_TITLE = None
 
-            attrs.MEDIA_ARTIST = (
-                channel.get("name") if channel and channel.get("name") else None
-            )
+            attrs.MEDIA_ARTIST = channel.get("name") if channel and channel.get("name") else None
 
             image_url = now_playing.get("image_url") or now_playing.get("thumb_url")
             if not image_url and channel:

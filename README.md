@@ -34,15 +34,16 @@ Built with the [ucapi-framework](https://github.com/jackjpowell/ucapi-framework)
 │   ├── media_player.py      # Media player entity
 │   └── setup.py             # Setup flow and user configuration
 ├── Dockerfile               # Container build configuration
-└── requirements.txt         # Python dependencies
+├── pyproject.toml           # Dependencies and tool configuration
+└── uv.lock                  # Committed dependency baseline
 ```
 
 ## Development
 
 ### Prerequisites
 
-- Python 3.11+
-- [uv](https://docs.astral.sh/uv/) (recommended) or pip
+- Python 3.14 for builds and development (application minimum: 3.11)
+- [uv](https://docs.astral.sh/uv/)
 
 ### Local Development
 
@@ -53,8 +54,41 @@ Built with the [ucapi-framework](https://github.com/jackjpowell/ucapi-framework)
 
 2. Run the integration:
    ```bash
-   python intg-channels/driver.py
+   uv run python intg-channels/driver.py
    ```
+
+Dependencies live in `pyproject.toml`; commit it together with `uv.lock` after changes.
+Use `uv add LIBRARY` or `uv add --dev TOOL`, and `uv lock --upgrade-package PACKAGE`
+for a deliberate upgrade. Local commands and Docker builds update stale lockfiles
+automatically. The shared release workflow requires the committed lockfile to be current.
+The `test`, `lint`, `typing`, and `build` groups match the demo; `dev` includes them all.
+
+Run the checks with `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run mypy`, and `uv run pytest`. See [code guidelines](docs/code_guidelines.md).
+Run `bash setup.sh` once per clone to enable tag version checks in the pre-push hook.
+
+### Releases
+
+The [build workflow](.github/workflows/build.yml) calls
+[uc-intg-build@v1](https://github.com/JackJPowell/uc-intg-build/tree/v1), matching
+[uc-intg-demo](https://github.com/JackJPowell/uc-intg-demo/blob/main/.github/workflows/build.yml).
+Keep `driver.json` and `pyproject.toml` versions equal, run `uv lock`, and add release notes
+to `CHANGELOG.md` before committing and pushing a `vVERSION` tag. Tag pushes publish releases; manual
+workflow runs build and validate without publishing because this caller does not
+supply the shared workflow's explicit `release-tag` opt-in.
+
+The shared workflow runs checks, builds a native ARM64 PyInstaller distribution,
+validates its archive and required glibc symbols against 2.38, builds Docker images
+for amd64 and arm64, and publishes the release after successful builds. Its archive
+name and standard SHA-256 checksum format are owned by the shared workflow. Extraction
+still produces `driver.json` and `bin/driver` with its `_internal` directory.
+The shared workflow derives the Docker image name from the repository, preserving
+`ghcr.io/jackjpowell/uc-intg-channels` with version and `latest` tags for stable releases.
+
+The current shared workflow uses Ubuntu 24.04 ARM hosts, requires an up-to-date lockfile,
+and builds Docker after packaging. These differ from the older migration specification's
+Ubuntu 22.04 baseline, automatic CI lock updates, and concurrent jobs. Its ELF check
+must pass; device testing on glibc 2.38 is still required before accepting a release.
 
 ### Environment Variables
 
@@ -85,6 +119,16 @@ docker run -d \
   --restart unless-stopped \
   ghcr.io/jackjpowell/uc-intg-channels:latest
 ```
+
+Both existing Dockerfiles use Python 3.14 and install dependencies into `/opt/venv`
+at build time. Production installs runtime dependencies only; `dev/Dockerfile` also
+installs the development groups and retains nodemon. Build the development image with
+`docker build -f dev/Dockerfile -t uc-intg-channels:dev .`.
+
+Startup uses `/opt/venv/bin/python` explicitly. Existing deployments may need to remove
+a persisted custom command or change it to `/opt/venv/bin/python -u intg-channels/driver.py`.
+Preserve the `/config` volume when recreating containers. Update `.python-version`
+and both Docker base images together when changing Python versions.
 
 ### Docker Compose
 

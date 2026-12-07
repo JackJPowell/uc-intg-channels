@@ -7,7 +7,6 @@ Constants for the Channels App Integration.
 from dataclasses import dataclass
 from enum import StrEnum
 
-
 DEFAULT_PORT = 57000
 
 
