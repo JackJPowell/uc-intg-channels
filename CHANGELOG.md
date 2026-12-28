@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## v1.0.1 — 2026-12-28
+
+### Changed
+
+- Replace mypy with ty and update ucapi-framework to 1.14.2.
+
+### Fixed
+
+- Reject invalid status and HTTP error responses, report polling health accurately, and clear stale playback state on disconnect; add lifecycle regression tests.
+
 ## v1.0.0
 
 ### Changed

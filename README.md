@@ -64,7 +64,7 @@ automatically. The shared release workflow requires the committed lockfile to be
 The `test`, `lint`, `typing`, and `build` groups match the demo; `dev` includes them all.
 
 Run the checks with `uv run ruff check .`, `uv run ruff format --check .`,
-`uv run mypy`, and `uv run pytest`. See [code guidelines](docs/code_guidelines.md).
+`uv run ty check`, and `uv run pytest`. See [code guidelines](docs/code_guidelines.md).
 Run `bash setup.sh` once per clone to enable tag version checks in the pre-push hook.
 
 ### Releases

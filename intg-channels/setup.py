@@ -95,7 +95,7 @@ class DeviceSetupFlow(BaseSetupFlow[DeviceConfig]):
             client = ChannelsClient(host=address, port=port)
             status = await client.status()
 
-            if status.get("status") == "offline":
+            if status.get("status") in ("offline", "error"):
                 _LOG.error("Channels app at %s:%d is offline or unreachable", address, port)
                 return SetupError(IntegrationSetupError.CONNECTION_REFUSED)
 

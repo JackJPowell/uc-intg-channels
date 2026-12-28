@@ -14,7 +14,7 @@ Run the same checks used by the shared build workflow:
 ```sh
 uv run ruff check .
 uv run ruff format --check .
-uv run mypy
+uv run ty check
 uv run pytest
 ```
 
@@ -25,6 +25,12 @@ uv run ruff check --fix .
 uv run ruff format .
 ```
 
-Mypy checks `intg-channels` against the supported Python 3.11 minimum, including
-untyped function bodies and annotated UC library source. Pytest discovers `tests`
-and adds `intg-channels` to the import path.
+ty checks `intg-channels` and `tests` against the supported Python 3.11 minimum,
+using the installed dependencies for import resolution. The integration directory
+is an extra import path for both ty and pytest. ty checks function bodies using
+inferred and declared types; it does not enforce mypy's former requirement for
+explicit function annotations. Keep new code annotated.
+
+The shared build workflow selects ty automatically from the typing dependency
+group and configuration. See [device lifecycle](device_lifecycle.md) for the
+framework contract and intentional polling behavior.

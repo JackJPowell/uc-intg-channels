@@ -31,22 +31,26 @@ class ChannelsClient:
     def _base_url(self) -> str:
         return f"http://{self.host}:{self.port}"
 
-    async def _request(self, method: str, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    async def _request(self, method: str, path: str, params: dict[str, Any] | None = None) -> Any:
         """Make an HTTP request and return the parsed JSON response."""
         url = self._base_url + path
         try:
             async with aiohttp.ClientSession(timeout=REQUEST_TIMEOUT) as session:
                 if method == "GET":
                     async with session.get(url) as response:
+                        response.raise_for_status()
                         return await response.json(content_type=None)
                 elif method == "POST":
                     async with session.post(url, json=params) as response:
+                        response.raise_for_status()
                         return await response.json(content_type=None)
                 elif method == "PUT":
                     async with session.put(url, json=params) as response:
+                        response.raise_for_status()
                         return await response.json(content_type=None)
                 elif method == "DELETE":
                     async with session.delete(url) as response:
+                        response.raise_for_status()
                         return await response.json(content_type=None)
                 else:
                     raise ValueError(f"Unsupported HTTP method: {method}")
@@ -65,7 +69,10 @@ class ChannelsClient:
 
     async def status(self) -> dict[str, Any]:
         """Return the current playback state."""
-        return await self._request("GET", "/api/status")
+        response = await self._request("GET", "/api/status")
+        if not isinstance(response, dict) or not isinstance(response.get("status"), str):
+            raise ValueError("Channels status response must contain a status string")
+        return response
 
     async def favorite_channels(self) -> list[dict[str, Any]]:
         """Return the list of favorite channels."""

@@ -55,3 +55,20 @@ def test_connection_failure_returns_offline() -> None:
 
     with patch("aiohttp.ClientSession.get", side_effect=aiohttp.ClientConnectionError):
         assert asyncio.run(ChannelsClient("127.0.0.1").status()) == {"status": "offline"}
+
+
+@pytest.mark.parametrize("status_code", [400, 404, 500, 503])
+def test_http_failure_is_not_a_successful_playback_status(status_code: int) -> None:
+    async def status(request: web.Request) -> web.Response:
+        return web.json_response({"status": "playing"}, status=status_code)
+
+    assert request_result("GET", "/api/status", status) == {"status": "error"}
+
+
+@pytest.mark.parametrize("response", [None, [], {}, {"status": None}, {"status": 1}])
+def test_status_rejects_invalid_response(response: Any) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    with patch.object(ChannelsClient, "_request", new=AsyncMock(return_value=response)):
+        with pytest.raises(ValueError, match="status string"):
+            asyncio.run(ChannelsClient("127.0.0.1").status())

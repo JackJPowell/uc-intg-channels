@@ -92,6 +92,14 @@ class Device(PollingDevice):
     def log_id(self) -> str:
         return self.name if self.name else self.identifier
 
+    @property
+    def is_connected(self) -> bool:
+        """Require a live poller and a successful status, independently of power."""
+        return super().is_connected and self._media_player_attributes.STATE not in (
+            None,
+            media_player.States.UNAVAILABLE,
+        )
+
     def get_media_player_attributes(self) -> MediaPlayerAttributes:
         """Return current media player attributes."""
         return self._media_player_attributes
@@ -99,7 +107,7 @@ class Device(PollingDevice):
     async def establish_connection(self) -> None:
         _LOG.debug("[%s] Establishing connection to Channels at %s", self.log_id, self.address)
         status = await self._client.status()
-        if status.get("status") == "offline":
+        if status.get("status") in ("offline", "error"):
             raise ConnectionError(f"Channels app at {self.address} is offline or unreachable")
         self._update_state_from_status(status)
         self.push_update()
@@ -112,7 +120,7 @@ class Device(PollingDevice):
     async def poll_device(self) -> None:
         try:
             status = await self._client.status()
-            if status.get("status") == "offline":
+            if status.get("status") in ("offline", "error"):
                 _LOG.warning("[%s] Channels app is offline", self.log_id)
                 self._media_player_attributes.STATE = media_player.States.UNAVAILABLE
             else:
@@ -121,6 +129,11 @@ class Device(PollingDevice):
             _LOG.error("[%s] Error polling Channels app: %s", self.log_id, err)
             self._media_player_attributes.STATE = media_player.States.UNAVAILABLE
 
+        self.push_update()
+
+    async def cleanup_resources(self) -> None:
+        """Invalidate cached health after the framework has stopped polling."""
+        self._media_player_attributes.STATE = media_player.States.UNAVAILABLE
         self.push_update()
 
     def _update_state_from_status(self, status: dict[str, Any]) -> None:
